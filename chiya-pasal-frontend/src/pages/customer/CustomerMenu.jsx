@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import API from "../../utils/api";
 import { io } from "socket.io-client";
 import { ShoppingCart, Plus, Minus, Trash2 } from "lucide-react";
+import { toast } from "react-toastify";
 
 const socket = io();
 
@@ -22,9 +23,15 @@ const CustomerMenu = () => {
       try {
         const res = await API.get("/menu");
         setMenu(res.data.data);
+        toast.success(res.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       } catch (err) {
-        console.error(err);
-        alert("Failed to load menu");
+        toast.error(err.response.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       } finally {
         setLoading(false);
       }
@@ -36,12 +43,6 @@ const CustomerMenu = () => {
       if (data.tableId === tableId) {
         setCurrentOrder(data);
       }
-      // console.log("Status updated:", data);
-      // setCurrentOrder((prev) => ({
-      //   ...prev,
-      //   orderId: data.orderId || prev?.orderId,
-      //   status: data.status,
-      // }));
     });
 
     return () => socket.off("statusUpdate");
@@ -101,10 +102,15 @@ const CustomerMenu = () => {
       setCart([]);
       setSpecialInstructions("");
       setShowCart(false);
-      alert("Order placed successfully!");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } catch (err) {
-      console.error(err);
-      alert("Order failed");
+      toast.error(err.response.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 
@@ -134,7 +140,7 @@ const CustomerMenu = () => {
       </header>
 
       {(!currentOrder || currentOrder.status === "Paid") && (
-        <div className="text-center py-12 px-6 bg-linear-to-b from-orange-50 to-white">
+        <div className="text-center py-20 px-6 bg-linear-to-b from-orange-50 to-white">
           <h2 className="text-4xl font-bold text-gray-800 mb-4">
             Welcome to Our Menu
           </h2>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../../utils/api";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "react-toastify";
 
 const Profile = () => {
   const [user, setUser] = useState(null);
@@ -24,14 +25,20 @@ const Profile = () => {
       setLoading(true);
       const res = await API.get("/profile");
       setUser(res.data.data);
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
       setForm({
         name: res.data.data.name,
         email: res.data.data.email,
-        password: "", // Don't show password 
+        password: "", // Don't show password
       });
-    } catch (error) {
-      console.log(error);
-      alert("Failed to load Profile");
+    } catch (err) {
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } finally {
       setLoading(false);
     }
@@ -44,17 +51,22 @@ const Profile = () => {
   const handleUpdate = async (e) => {
     e.preventDefault();
     try {
-      await API.put("/profile", form);
+      const res = await API.put("/profile", form);
       setUser({
         ...user,
         name: form.name,
         email: form.email,
       });
       setEditProfile(false);
-      alert("Profile updated successfully");
-    } catch (error) {
-      console.log(error);
-      alert("Update Failed");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
+    } catch (err) {
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 

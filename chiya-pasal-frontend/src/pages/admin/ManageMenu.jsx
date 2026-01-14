@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import API from "../../utils/api";
+import { toast } from "react-toastify";
 
 const ManageMenu = () => {
   const [menu, setMenu] = useState([]);
@@ -25,9 +26,15 @@ const ManageMenu = () => {
       const res = await API.get("/menu");
       setMenu(res.data.data);
       setFilteredMenu(res.data.data);
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } catch (err) {
-      console.error(err);
-      alert("Failed to load menu");
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } finally {
       setLoading(false);
     }
@@ -53,18 +60,27 @@ const ManageMenu = () => {
     e.preventDefault();
     try {
       if (editingItem) {
-        await API.put(`/menu/${editingItem._id}`, form);
+        const res = await API.put(`/menu/${editingItem._id}`, form);
+        toast.success(res.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       } else {
-        await API.post("/menu", form);
+        const res = await API.post("/menu", form);
+        toast.success(res.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       }
       setForm({ name: "", category: "", price: "", stock: "" });
       setShowForm(false);
       setEditingItem(null);
       fetchMenu();
-      alert(editingItem ? "Item updated!" : "Item added!");
     } catch (err) {
-      console.error(err);
-      alert("Operation failed");
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 
@@ -80,14 +96,18 @@ const ManageMenu = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this item permanently?")) return;
     try {
-      await API.delete(`/menu/${id}`);
+      const res = await API.delete(`/menu/${id}`);
       fetchMenu();
-      alert("Item deleted");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } catch (err) {
-      console.error(err);
-      alert("Delete failed");
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 

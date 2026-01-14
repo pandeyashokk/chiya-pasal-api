@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import API from "../../utils/api";
 import { QRCodeCanvas } from "qrcode.react";
+import { toast } from "react-toastify";
 
 function ManageTables() {
   const [tables, setTables] = useState([]);
@@ -22,9 +23,15 @@ function ManageTables() {
       const res = await API.get("/tables");
       setTables(res.data.data);
       setFilteredTables(res.data.data);
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } catch (err) {
-      console.error(err);
-      alert("Failed to load tables");
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } finally {
       setLoading(false);
     }
@@ -42,18 +49,29 @@ function ManageTables() {
     e.preventDefault();
     try {
       if (editingItem) {
-        await API.put(`/tables/${editingItem._id}`, { status: form.status });
+        const res = await API.put(`/tables/${editingItem._id}`, {
+          status: form.status,
+        });
+        toast.success(res.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       } else {
-        await API.post("/tables", { tableId: form.tableId });
+        const res = await API.post("/tables", { tableId: form.tableId });
+        toast.success(res.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       }
       setForm({ tableId: "", status: "available" });
       setShowForm(false);
       setEditingItem(null);
       fetchTables();
-      alert(editingItem ? "Status updated!" : "Table added!");
     } catch (err) {
-      console.error(err);
-      alert("Operation failed");
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 
@@ -64,14 +82,18 @@ function ManageTables() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this table permanently?")) return;
     try {
-      await API.delete(`/tables/${id}`);
+      const res = await API.delete(`/tables/${id}`);
       fetchTables();
-      alert("Table deleted");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } catch (err) {
-      console.error(err);
-      alert("Delete failed");
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 
@@ -218,7 +240,6 @@ function ManageTables() {
           </div>
         </div>
       )}
-
       <style jsx>{`
         @media print {
           body * {

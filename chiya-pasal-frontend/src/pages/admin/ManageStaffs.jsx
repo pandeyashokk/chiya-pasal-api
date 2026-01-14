@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import API from "../../utils/api";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "react-toastify";
 
 const ManageStaffs = () => {
   const [staffs, setStaffs] = useState([]);
@@ -23,9 +24,15 @@ const ManageStaffs = () => {
       setLoading(true);
       const res = await API.get("/staff");
       setStaffs(res.data.data);
-    } catch (error) {
-      console.log(error);
-      alert("Failed to load staff");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
+    } catch (err) {
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } finally {
       setLoading(false);
     }
@@ -38,26 +45,35 @@ const ManageStaffs = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await API.post("/staff", form);
+      const res = await API.post("/staff", form);
       setForm({ name: "", email: "", password: "", role: "waiter" });
       setShowForm(false);
       fetchStaffs();
-      alert("Staff added successfully!");
-    } catch (error) {
-      console.log(error);
-      alert("Staff Addition failed. Try Again!");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
+    } catch (err) {
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 
   const handleDelete = async (_id) => {
-    if (!confirm("Delete this staff member?")) return;
     try {
-      await API.delete(`/staff/${_id}`);
+      const res = await API.delete(`/staff/${_id}`);
       fetchStaffs();
-      alert("Staff deleted");
-    } catch (error) {
-      console.log(error);
-      alert("Deletion Failed");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
+    } catch (err) {
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 

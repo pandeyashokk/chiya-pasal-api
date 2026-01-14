@@ -3,6 +3,7 @@ import PublicNavbar from "../../components/PublicNavbar";
 import { Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import API from "../../utils/api";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const [form, setForm] = useState({
@@ -12,7 +13,7 @@ const Login = () => {
 
   const navigate = useNavigate();
 
-  const [error, setError] = useState("");
+  // const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -23,11 +24,11 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
+    // setError("");
 
     try {
       const res = await API.post("/auth/login", form);
-
+      const data = res.data;
       const token = res.data.data.token;
       const role = res.data.user.role;
       const name = res.data.user.name;
@@ -43,10 +44,18 @@ const Login = () => {
       } else if (role === "waiter") {
         navigate("/waiter");
       }
+      toast.success(data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Login Failed. Please try again."
-      );
+      // setError(
+      //   err.response?.data?.message || "Login Failed. Please try again."
+      // );
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     } finally {
       setLoading(false);
     }
@@ -61,11 +70,11 @@ const Login = () => {
             Welcome back!!
           </h2>
 
-          {error && (
+          {/* {error && (
             <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 text-center font-medium">
               {error}
             </div>
-          )}
+          )} */}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <input

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import API from "../../utils/api";
 import { io } from "socket.io-client";
+import { toast } from "react-toastify";
 
 const socket = io();
 
@@ -14,8 +15,15 @@ const WaiterDashboard = () => {
       try {
         const res = await API.get("/orders/waiter");
         setOrders(res.data.data.orders || []);
+        toast.success(res.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       } catch (err) {
-        console.error(err);
+        toast.error(err.response.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       }
     };
     fetchOrders();
@@ -38,13 +46,19 @@ const WaiterDashboard = () => {
 
   const updateStatus = async (_id, status) => {
     try {
-      await API.put(`/orders/${_id}`, { status });
+      const response = await API.put(`/orders/${_id}`, { status });
+      toast.success(response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
       setOrders((prev) =>
         prev.map((o) => (o._id === _id ? { ...o, status } : o))
       );
     } catch (err) {
-      console.error(err);
-      alert("Update Failed");
+      toast.error(err.response.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 

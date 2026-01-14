@@ -6,7 +6,7 @@ const getTables = async (req, res, next) => {
     //extracts number from tableId (eg: T10 to 10)
     const tables = (await Table.find()).sort((a, b) => {
       const numA = parseInt(a.tableId.replace(/\D/g, ""));
-      const numB = parseInt(a.tableId.replace(/\D/g, ""));
+      const numB = parseInt(b.tableId.replace(/\D/g, ""));
       return numA - numB;
     });
 

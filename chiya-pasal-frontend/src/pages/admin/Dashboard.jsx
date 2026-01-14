@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import API from "../../utils/api";
+import { toast } from "react-toastify";
 
 const Dashboard = () => {
   const [allOrders, setAllOrders] = useState([]);
@@ -15,9 +16,15 @@ const Dashboard = () => {
         const orders = res.data.data || [];
         setAllOrders(orders);
         setFilteredOrders(orders.filter((order) => order.status === "Pending"));
-      } catch (error) {
-        console.log(error);
-        alert("Failed to load orders");
+        toast.success(res.data.message, {
+          position: "top-right",
+          autoClose: true,
+        });
+      } catch (err) {
+        toast.error(err.response.message, {
+          position: "top-right",
+          autoClose: true,
+        });
       } finally {
         setLoading(false);
       }
@@ -36,25 +43,28 @@ const Dashboard = () => {
   }, [statusFilter, allOrders]);
 
   const handleDelete = async (id) => {
-    if (!confirm("Delete this paid order permanently?")) return;
     try {
-      await API.delete(`/orders/paid/${id}`);
+      const res = await API.delete(`/orders/paid/${id}`);
       const updatedOrders = allOrders.filter((order) => order._id !== id);
       setAllOrders(updatedOrders);
       setFilteredOrders(
         updatedOrders.filter((order) => order.status === statusFilter)
       );
-      alert("Order deleted");
-    } catch (error) {
-      console.log(error);
-      alert("Delete failed");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
+    } catch (err) {
+      toast.error(err.response.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 
   const markAsPaid = async (id) => {
-    if (!confirm("Mark this order as Paid?")) return;
     try {
-      await API.put(`/orders/${id}`, { status: "Paid" });
+      const res = await API.put(`/orders/${id}`, { status: "Paid" });
       const updatedOrders = allOrders.map((order) =>
         order._id === id ? { ...order, status: "Paid" } : order
       );
@@ -62,10 +72,15 @@ const Dashboard = () => {
       setFilteredOrders(
         updatedOrders.filter((order) => order.status === statusFilter)
       );
-      alert("Order marked as Paid");
-    } catch (error) {
-      console.log(error);
-      alert("Failed to mark as Paid");
+      toast.success(res.data.message, {
+        position: "top-right",
+        autoClose: true,
+      });
+    } catch (err) {
+      toast.error(err.response.message, {
+        position: "top-right",
+        autoClose: true,
+      });
     }
   };
 
